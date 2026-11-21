@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>Automobile Engineering Self-Assessment Portal</title>
+  <link rel="icon" type="image/png" href="https://dbqnpc1d9lg0s.cloudfront.net/user-avatar/bd879e19-acde-47ef-a027-b8ba09571053.png">
+  <link rel="apple-touch-icon" href="https://dbqnpc1d9lg0s.cloudfront.net/user-avatar/bd879e19-acde-47ef-a027-b8ba09571053.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Global Toast Notification Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Mobile Palette Backdrop Overlay -->
+  <div id="palette-overlay" class="palette-overlay hidden"></div>
+
+  <!-- Main Application Container -->
+  <div id="app" class="app-root">
+
+    <!-- ========================================== -->
+    <!-- VIEW 1: WELCOME & SELF-TEST LAUNCH SCREEN  -->
+    <!-- ========================================== -->
+    <section id="welcome-view" class="view active">
+      <header class="portal-header">
+        <div class="header-left">
+          <div class="portal-logo">
+            <span class="logo-icon">⚙️</span>
+            <div>
+              <h1 class="portal-title">AutoEng Self-Test Portal</h1>
+              <p class="portal-subtitle">Open Technical Assessment & Competency Self-Evaluation</p>
+            </div>
+          </div>
+        </div>
+        <div class="header-right">
+          <div class="theme-toggle-btn" id="theme-toggle-btn" title="Toggle Light/Dark Theme">
+            <span class="theme-icon">🌙</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="welcome-container">
+        
+        <!-- PROMINENT OPEN ACCESS & HIGHLIGHTED INDEPENDENT OMR DISCLAIMER -->
+        <div class="card disclaimer-card highlighted-disclaimer">
+          <div class="disclaimer-header">
+            <div class="disclaimer-icon-badge">⚠️</div>
+            <div class="disclaimer-title-wrap">
+              <div class="badge-row">
+                <span class="badge badge-warning">Important Notice & Reference Disclaimer</span>
+                <span class="badge badge-success">Open Access Self-Test</span>
+              </div>
+              <h2 class="disclaimer-title">Independent Online Practice Test</h2>
+            </div>
+          </div>
+          <div class="disclaimer-body">
+            <div class="disclaimer-highlight-box">
+              <p class="disclaimer-main-text">
+                📢 <strong>Disclaimer:</strong> This is an <strong>independent online practice test</strong>. Currently available questions in the question bank: <strong><span id="disclaimer-total-q-count">4,000</span> Questions</strong>. Based on that, the system dynamically generates <strong>only 80 questions in each test</strong>.
+              </p>
+              <div class="omr-reference-pill">
+                <span class="omr-icon">📄</span>
+                <div class="omr-content">
+                  <strong>Reference Origin:</strong> The reference describes an <strong>offline OMR exam</strong>. This portal provides an interactive digital practice simulation for candidates preparing for that offline OMR examination.
+                </div>
+              </div>
+            </div>
+            <div class="guarantee-box">
+              <span class="guarantee-icon">🛡️</span>
+              <div>
+                <strong>Guaranteed Non-Repeated Questions:</strong>
+                <p>Every test session dynamically pulls a <strong>strictly non-repeating set of 80 unique questions</strong> from the available question pool. Duplicate questions are completely filtered out.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FIXED 80-QUESTION TEST SPECIFICATION TILES -->
+        <div class="spec-tiles-grid">
+          <div class="card spec-tile">
+            <div class="spec-tile-icon">📝</div>
+            <div class="spec-tile-label">Questions</div>
+            <div class="spec-tile-value">80 Questions</div>
+            <div class="spec-tile-sub">Fixed non-repeated set</div>
+          </div>
+          <div class="card spec-tile">
+            <div class="spec-tile-icon">⏱️</div>
+            <div class="spec-tile-label">Duration</div>
+            <div class="spec-tile-value">80 Minutes</div>
+            <div class="spec-tile-sub">1 min/question (Continuous 80m)</div>
+          </div>
+          <div class="card spec-tile">
+            <div class="spec-tile-icon">🎯</div>
+            <div class="spec-tile-label">Marking Scheme</div>
+            <div class="spec-tile-value" id="spec-marking-val">+1.00 / -0.33</div>
+            <div class="spec-tile-sub" id="spec-marking-sub">Wrong Answer: -0.33 Penalty</div>
+          </div>
+          <div class="card spec-tile">
+            <div class="spec-tile-icon">📚</div>
+            <div class="spec-tile-label">Question Bank</div>
+            <div class="spec-tile-value" id="total-available-questions">4,000 MCQs</div>
+            <div class="spec-tile-sub">11 Core Automotive Domains</div>
+          </div>
+        </div>
+
+        <!-- FIXED NEGATIVE MARKING SCHEME INFO CARD -->
+        <div class="card config-card marking-scheme-card">
+          <div class="card-header">
+            <h3><span>⚖️</span> Fixed Negative Marking Scheme</h3>
+            <span class="badge badge-info" id="active-scheme-badge">Fixed: -0.33 per Wrong Answer</span>
+          </div>
+          <div class="card-body">
+            <div class="fixed-scheme-info">
+              <div class="fixed-scheme-item positive">
+                <span class="fsi-icon">✓</span>
+                <div class="fsi-text">
+                  <span class="fsi-val">+1.00 Mark</span>
+                  <span class="fsi-lbl">Each Correct Answer</span>
+                </div>
+              </div>
+              <div class="fixed-scheme-item negative">
+                <span class="fsi-icon">✗</span>
+                <div class="fsi-text">
+                  <span class="fsi-val">-0.33 Mark</span>
+                  <span class="fsi-lbl">Each Wrong Answer (Negative Penalty)</span>
+                </div>
+              </div>
+              <div class="fixed-scheme-item neutral">
+                <span class="fsi-icon">○</span>
+                <div class="fsi-text">
+                  <span class="fsi-val">0.00 Mark</span>
+                  <span class="fsi-lbl">Unattempted / Skipped Question</span>
+                </div>
+              </div>
+            </div>
+            <p class="section-hint" style="margin-top: 12px; margin-bottom: 0;">Standard competitive technical marking scheme (-0.33 / one-third negative) applied uniformly to all 80 questions.</p>
+          </div>
+        </div>
+
+        <!-- SYLLABUS / CHAPTER SELECTION CARD -->
+        <div class="card config-card">
+          <div class="card-header">
+            <h3><span>📚</span> Syllabus & Domain Coverage (All 11 Chapters Included)</h3>
+            <div class="chapter-actions">
+              <button type="button" class="btn-link" id="btn-select-all-chapters">Select All</button>
+              <span>|</span>
+              <button type="button" class="btn-link" id="btn-clear-all-chapters">Clear</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <p class="section-hint">By default, all domains are included to construct a well-rounded 80-question test. You can uncheck any domain if you wish to focus on specific topics:</p>
+            <div id="chapters-list-container" class="chapters-checkbox-list">
+              <!-- Dynamically populated from question bank -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Instructions & Launch Action -->
+        <div class="card instructions-card">
+          <div class="instructions-content">
+            <h4>📋 Self-Test Candidate Instructions:</h4>
+            <ul>
+              <li><strong>Fixed 80 Questions:</strong> The test comprises exactly 80 questions with 4 options each and 1 correct answer.</li>
+              <li><strong>Strictly Non-Repeating:</strong> Questions are verified against normalized question text so you will never see the same question twice in your test.</li>
+              <li><strong>Fixed Negative Marking (-0.33):</strong> Correct answer gives <strong>+1.00 Mark</strong>. Wrong answer incurs a <strong>-0.33 Mark penalty</strong>. Unattempted questions carry <strong>0.00 Mark</strong>.</li>
+              <li><strong>Mobile & Tablet Optimized:</strong> On smartphones and tablets, tap the <kbd>📋 Palette (80)</kbd> button anytime to browse or jump to questions.</li>
+              <li><strong>Navigation:</strong> Use <kbd>Previous</kbd> and <kbd>Save & Next</kbd> or click any question button on the palette to jump directly.</li>
+              <li><strong>Color Legend:</strong> <span class="legend-dot dot-answered"></span> Answered &nbsp; <span class="legend-dot dot-not-answered"></span> Not Answered &nbsp; <span class="legend-dot dot-marked"></span> Marked for Review &nbsp; <span class="legend-dot dot-not-visited"></span> Not Visited.</li>
+            </ul>
+          </div>
+          <div class="launch-action-bar">
+            <div class="launch-summary">
+              Test Paper Ready: <strong id="launch-summary-text">80 Non-Repeated Questions | 80 Minutes | Marking (+1.00 / -0.33)</strong>
+            </div>
+            <button class="btn btn-primary btn-lg pulse-btn" id="btn-start-exam">
+              🚀 Start 80-Question Self-Test Now
+            </button>
+          </div>
+        </div>
+      </main>
+
+      <!-- AUTHOR & MAINTAINER FOOTER -->
+      <footer class="portal-footer">
+        <div class="footer-inner">
+          <div class="developer-info">
+            <span class="dev-badge">👨‍💻 Developer &amp; Maintainer</span>
+            <a href="https://gouthamguna.github.io/in/" target="_blank" rel="noopener noreferrer" class="dev-link" title="Visit Developer Portfolio">
+              <img src="https://dbqnpc1d9lg0s.cloudfront.net/user-avatar/bd879e19-acde-47ef-a027-b8ba09571053.png" alt="Gowtham Sankar Gunasekaran" class="author-avatar-img" onerror="this.style.display='none'">
+              <strong>Gowtham Sankar Gunasekaran</strong>
+              <span class="link-arrow">↗</span>
+            </a>
+          </div>
+          <p class="footer-note">Automobile Engineering Open Self-Assessment Portal · Fixed 80 Non-Repeated Questions</p>
+          <p class="footer-portfolio">
+            Official Website: <a href="https://gouthamguna.github.io/in/" target="_blank" rel="noopener noreferrer">https://gouthamguna.github.io/in/</a>
+          </p>
+        </div>
+      </footer>
+    </section>
+
+
+    <!-- ========================================== -->
+    <!-- VIEW 2: ACTIVE EXAMINATION INTERFACE       -->
+    <!-- ========================================== -->
+    <section id="exam-view" class="view">
+      <!-- Exam Header Bar -->
+      <header class="exam-top-bar">
+        <div class="exam-brand">
+          <span class="brand-icon">⚙️</span>
+          <div>
+            <div class="exam-name">Automobile Engineering Self-Assessment</div>
+            <div class="exam-subtext">Fixed 80 Non-Repeated Questions</div>
+          </div>
+        </div>
+
+        <div class="exam-center-timer">
+          <div class="timer-display-box" id="timer-box">
+            <span class="timer-icon">⏱️</span>
+            <span class="timer-digits" id="timer-digits">01:20:00</span>
+          </div>
+        </div>
+
+        <div class="exam-user-tools">
+          <!-- Mobile Palette Drawer Trigger -->
+          <button class="btn btn-sm btn-mobile-palette" id="btn-mobile-palette-toggle" title="View 80-Question Palette">
+            📋 <span class="mobile-palette-text">Palette (80)</span>
+          </button>
+          <button class="tool-btn" id="btn-instructions-toggle" title="View Instructions">ℹ️</button>
+          <button class="tool-btn" id="btn-fullscreen-toggle" title="Toggle Fullscreen">⛶</button>
+          <button class="tool-btn" id="btn-exam-theme-toggle" title="Theme Toggle">🌙</button>
+        </div>
+      </header>
+
+      <!-- Exam Workspace -->
+      <main class="exam-workspace">
+        
+        <!-- LEFT: QUESTION DISPLAY AREA -->
+        <section class="question-pane">
+          <!-- Question Header Ribbon -->
+          <div class="question-ribbon">
+            <div class="ribbon-left">
+              <span class="q-number-badge" id="current-q-number-badge">Question 01 of 80</span>
+              <span class="badge badge-secondary" id="current-q-chapter">IC Engines</span>
+              <span class="badge badge-outline" id="current-q-topic">Core Technical</span>
+            </div>
+            <div class="ribbon-right">
+              <span class="marks-badge" id="current-q-marks">+1.00 / -0.33</span>
+            </div>
+          </div>
+
+          <!-- Question Content Card -->
+          <div class="question-card" id="question-card">
+            <div class="question-text-area">
+              <p class="question-text" id="current-question-text">Loading question...</p>
+            </div>
+
+            <!-- Options Container -->
+            <div class="options-container" id="options-container">
+              <!-- Dynamically rendered options A, B, C, D -->
+            </div>
+
+            <!-- Concept Explanation Box (Visible if toggled) -->
+            <div id="practice-explanation-box" class="practice-explanation-box hidden">
+              <div class="exp-header">
+                <span class="exp-icon">💡</span>
+                <strong>Concept & Answer Explanation:</strong>
+              </div>
+              <div class="exp-body" id="practice-explanation-text"></div>
+            </div>
+          </div>
+
+          <!-- Question Action Footer Navigation (Mobile Responsive Grid) -->
+          <footer class="question-footer">
+            <div class="footer-nav-grid">
+              <div class="footer-aux-row">
+                <button class="btn btn-secondary" id="btn-prev-question" title="Previous Question [P]">
+                  ← Prev
+                </button>
+                <button class="btn btn-warning" id="btn-clear-response" title="Clear Selected Option [C]">
+                  Clear
+                </button>
+                <button class="btn btn-review" id="btn-mark-review" title="Mark for Review & Next [M]">
+                  🔖 Mark
+                </button>
+                <button class="btn btn-secondary mobile-only-palette-btn" id="btn-footer-palette-toggle" title="Open Question Palette">
+                  📋 Palette
+                </button>
+              </div>
+              <div class="footer-primary-row">
+                <button class="btn btn-primary btn-save-next-main" id="btn-save-next" title="Save & Next [Enter]">
+                  Save & Next →
+                </button>
+              </div>
+            </div>
+          </footer>
+        </section>
+
+        <!-- RIGHT: QUESTION PALETTE & MONITOR (Responsive Drawer on Mobile/Tablets) -->
+        <aside class="palette-pane" id="palette-pane">
+          <!-- Session Header (Non-Profile) with Mobile Close Button -->
+          <div class="palette-session-header">
+            <div class="session-header-left">
+              <div class="session-header-icon">📋</div>
+              <div class="palette-session-info">
+                <h4>80-Question Palette</h4>
+                <span class="status-chip active">● Active Test</span>
+              </div>
+            </div>
+            <button class="palette-close-btn" id="btn-close-mobile-palette" title="Close Palette">&times;</button>
+          </div>
+
+          <!-- Status Legend Summary -->
+          <div class="palette-legend">
+            <div class="legend-item"><span class="legend-badge badge-answered" id="stat-answered">0</span> Answered</div>
+            <div class="legend-item"><span class="legend-badge badge-not-answered" id="stat-not-answered">0</span> Not Answered</div>
+            <div class="legend-item"><span class="legend-badge badge-marked" id="stat-marked">0</span> Marked</div>
+            <div class="legend-item"><span class="legend-badge badge-answered-marked" id="stat-answered-marked">0</span> Ans & Marked</div>
+            <div class="legend-item"><span class="legend-badge badge-not-visited" id="stat-not-visited">80</span> Not Visited</div>
+          </div>
+
+          <!-- Palette Filter Tabs -->
+          <div class="palette-filters">
+            <button class="palette-filter-btn active" data-filter="all">All (80)</button>
+            <button class="palette-filter-btn" data-filter="answered">Answered</button>
+            <button class="palette-filter-btn" data-filter="unanswered">Unanswered</button>
+            <button class="palette-filter-btn" data-filter="marked">Marked</button>
+          </div>
+
+          <!-- Interactive Question Grid (1 to 80) -->
+          <div class="palette-grid-wrapper">
+            <div class="palette-grid" id="palette-grid">
+              <!-- Dynamically generated button grid 1..80 -->
+            </div>
+          </div>
+
+          <!-- Submit Button Action -->
+          <div class="palette-submit-bar">
+            <button class="btn btn-success btn-block" id="btn-open-submit-modal">
+              🏁 Submit Self-Test
+            </button>
+          </div>
+        </aside>
+
+      </main>
+    </section>
+
+
+    <!-- ========================================== -->
+    <!-- VIEW 3: COMPREHENSIVE RESULT & REVIEW VIEW -->
+    <!-- ========================================== -->
+    <section id="result-view" class="view">
+      <header class="result-header">
+        <div class="header-left">
+          <div class="portal-logo">
+            <span class="logo-icon">🏆</span>
+            <div>
+              <h1 class="portal-title">Self-Assessment Performance Report</h1>
+              <p class="portal-subtitle">Automobile Engineering Technical Evaluation · 80 Questions Summary</p>
+            </div>
+          </div>
+        </div>
+        <div class="header-right no-print">
+          <button class="btn btn-secondary" id="btn-print-result">🖨️ Print / Save PDF</button>
+          <button class="btn btn-primary" id="btn-retake-exam">🔄 Retake New 80-Question Test</button>
+        </div>
+      </header>
+
+      <main class="result-container">
+        <!-- Open Self-Assessment Banner (Non-Profile) -->
+        <div class="card result-assessment-banner">
+          <div class="res-summary-info">
+            <div class="res-icon-circle">📊</div>
+            <div>
+              <h2>Technical Self-Assessment Scorecard</h2>
+              <div class="res-meta">
+                <span>Test: <strong>80 Non-Repeated Questions</strong></span>
+                <span>•</span>
+                <span>Format: <strong>Open Self-Test (Non-Profile)</strong></span>
+                <span>•</span>
+                <span>Scheme: <strong id="res-marking-scheme-text">Negative Marking (+1.00 / -0.33)</strong></span>
+                <span>•</span>
+                <span>Completed: <strong id="res-exam-date">Nov 21, 2026</strong></span>
+              </div>
+            </div>
+          </div>
+          <div class="res-status-stamp" id="res-status-stamp">
+            <div class="stamp-badge pass" id="res-badge-status">QUALIFIED</div>
+          </div>
+        </div>
+
+        <!-- High-Level Metric Tiles -->
+        <div class="metrics-grid">
+          <div class="metric-card score-tile">
+            <div class="metric-title">Final Net Score</div>
+            <div class="metric-value" id="metric-final-score">72 / 80</div>
+            <div class="metric-sub" id="metric-score-percent">90.0% Net Aggregate Score</div>
+          </div>
+          <div class="metric-card accuracy-tile">
+            <div class="metric-title">Accuracy Rate</div>
+            <div class="metric-value text-accent" id="metric-accuracy">92.3%</div>
+            <div class="metric-sub">Correct vs Attempted</div>
+          </div>
+          <div class="metric-card time-tile">
+            <div class="metric-title">Time Utilized</div>
+            <div class="metric-value text-info" id="metric-time-spent">45m 12s</div>
+            <div class="metric-sub" id="metric-time-total">Allocated: 80m 00s</div>
+          </div>
+          <div class="metric-card breakdown-tile">
+            <div class="metric-title">Attempt &amp; Penalty Breakdown</div>
+            <div class="attempt-chips">
+              <span class="chip chip-success" id="chip-correct">✓ 72 Correct</span>
+              <span class="chip chip-danger" id="chip-incorrect">✗ 6 Wrong (-1.50)</span>
+              <span class="chip chip-neutral" id="chip-skipped">- 2 Skipped (0.00)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chapter-wise Performance Breakdown (with Inner Scroll) -->
+        <div class="card chapter-analysis-card">
+          <div class="card-header">
+            <h3>📊 Domain & Subject Proficiency Breakdown</h3>
+            <span class="scroll-hint-badge">Inner Scroll (All 11 Domains) ↕</span>
+          </div>
+          <div class="card-body">
+            <div class="chapter-performance-scroll-wrap">
+              <div class="chapter-performance-list" id="chapter-performance-list">
+                <!-- Dynamically populated bars per chapter -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question-by-Question Review Section (10 by 10 Question Pages with Inner Scroll) -->
+        <div class="card review-section-card">
+          <div class="card-header flex-header">
+            <div>
+              <h3>🔍 Complete Question Solutions & Verified Answers</h3>
+              <p class="section-hint">Paginated 10 by 10 questions per page with full engineering explanations.</p>
+            </div>
+            <!-- Review Filters -->
+            <div class="review-filter-buttons no-print">
+              <button class="review-btn active" data-filter="all">All (<span id="rev-count-all">80</span>)</button>
+              <button class="review-btn" data-filter="correct">Correct (<span id="rev-count-correct">0</span>)</button>
+              <button class="review-btn" data-filter="incorrect">Incorrect (<span id="rev-count-incorrect">0</span>)</button>
+              <button class="review-btn" data-filter="skipped">Skipped (<span id="rev-count-skipped">0</span>)</button>
+            </div>
+          </div>
+
+          <div class="card-body">
+            <!-- 10-by-10 Page Selector Ribbon -->
+            <div class="review-pagination-top no-print">
+              <div class="pagination-info" id="review-pagination-info">Showing Questions 01–10 of 80</div>
+              <div class="pagination-pages-list" id="review-pages-list">
+                <!-- Dynamically rendered 10-by-10 page buttons [1-10], [11-20], etc. -->
+              </div>
+            </div>
+
+            <!-- Inner Scroll Container for the 10 Question Cards of the Active Page -->
+            <div class="review-scroll-container">
+              <div class="review-questions-list" id="review-questions-list">
+                <!-- Dynamically rendered review question cards for the current 10-question page -->
+              </div>
+            </div>
+
+            <!-- Bottom Pagination Navigation -->
+            <div class="review-pagination-bottom no-print">
+              <button class="btn btn-secondary btn-sm" id="btn-review-prev-page">← Previous 10</button>
+              <span class="page-indicator" id="review-page-indicator">Page 1 of 8</span>
+              <button class="btn btn-primary btn-sm" id="btn-review-next-page">Next 10 →</button>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- AUTHOR & MAINTAINER FOOTER (RESULT VIEW) -->
+      <footer class="portal-footer">
+        <div class="footer-inner">
+          <div class="developer-info">
+            <span class="dev-badge">👨‍💻 Developer &amp; Maintainer</span>
+            <a href="https://gouthamguna.github.io/in/" target="_blank" rel="noopener noreferrer" class="dev-link" title="Visit Developer Portfolio">
+              <img src="https://dbqnpc1d9lg0s.cloudfront.net/user-avatar/bd879e19-acde-47ef-a027-b8ba09571053.png" alt="Gowtham Sankar Gunasekaran" class="author-avatar-img" onerror="this.style.display='none'">
+              <strong>Gowtham Sankar Gunasekaran</strong>
+              <span class="link-arrow">↗</span>
+            </a>
+          </div>
+          <p class="footer-note">Automobile Engineering Open Self-Assessment Portal · Fixed 80 Non-Repeated Questions</p>
+          <p class="footer-portfolio">
+            Official Website: <a href="https://gouthamguna.github.io/in/" target="_blank" rel="noopener noreferrer">https://gouthamguna.github.io/in/</a>
+          </p>
+        </div>
+      </footer>
+    </section>
+
+
+    <!-- ========================================== -->
+    <!-- GLOBAL MODALS: SUBMIT CONFIRMATION & HELP  -->
+    <!-- ========================================== -->
+
+    <!-- Submit Confirmation Modal -->
+    <div id="submit-confirm-modal" class="modal-overlay hidden">
+      <div class="modal-box modal-lg">
+        <div class="modal-header">
+          <h3>Confirm Self-Test Submission</h3>
+          <button class="modal-close-btn" id="btn-close-submit-modal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p>Please review your 80-question test summary before submitting:</p>
+          <div class="summary-table-wrapper">
+            <table class="summary-table">
+              <thead>
+                <tr>
+                  <th>Status</th>
+                  <th>Questions</th>
+                  <th>Percentage</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="legend-dot dot-answered"></span> Answered</td>
+                  <td id="modal-sum-answered">0</td>
+                  <td id="modal-sum-answered-pct">0%</td>
+                </tr>
+                <tr>
+                  <td><span class="legend-dot dot-marked"></span> Marked for Review</td>
+                  <td id="modal-sum-marked">0</td>
+                  <td id="modal-sum-marked-pct">0%</td>
+                </tr>
+                <tr>
+                  <td><span class="legend-dot dot-not-answered"></span> Unanswered / Not Visited</td>
+                  <td id="modal-sum-unanswered">0</td>
+                  <td id="modal-sum-unanswered-pct">0%</td>
+                </tr>
+                <tr class="table-total-row">
+                  <td><strong>Total Questions</strong></td>
+                  <td id="modal-sum-total">80</td>
+                  <td>100%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div id="unanswered-warning" class="warning-callout hidden">
+            ⚠️ <strong>Attention:</strong> You still have unanswered questions. Are you sure you wish to submit now?
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-secondary" id="btn-cancel-submit">← Return to Test</button>
+          <button class="btn btn-success btn-lg" id="btn-final-confirm-submit">Yes, Submit & View Results</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Instructions Quick-Help Modal -->
+    <div id="instructions-modal" class="modal-overlay hidden">
+      <div class="modal-box modal-lg">
+        <div class="modal-header">
+          <h3>Self-Test Instructions & Shortcuts</h3>
+          <button class="modal-close-btn" id="btn-close-instructions-modal">&times;</button>
+        </div>
+        <div class="modal-body instructions-body">
+          <h4>Keyboard Shortcuts Reference</h4>
+          <table class="shortcuts-table">
+            <tr><td><kbd>1</kbd> / <kbd>A</kbd></td><td>Select Option A</td></tr>
+            <tr><td><kbd>2</kbd> / <kbd>B</kbd></td><td>Select Option B</td></tr>
+            <tr><td><kbd>3</kbd> / <kbd>C</kbd></td><td>Select Option C</td></tr>
+            <tr><td><kbd>4</kbd> / <kbd>D</kbd></td><td>Select Option D</td></tr>
+            <tr><td><kbd>Enter</kbd> or <kbd>N</kbd></td><td>Save & Proceed to Next Question</td></tr>
+            <tr><td><kbd>P</kbd> or <kbd>←</kbd></td><td>Navigate to Previous Question</td></tr>
+            <tr><td><kbd>M</kbd></td><td>Mark Current Question for Review & Go Next</td></tr>
+            <tr><td><kbd>C</kbd></td><td>Clear Selected Option</td></tr>
+          </table>
+          <h4>Color Code Meanings</h4>
+          <p><span class="legend-dot dot-answered"></span> <strong>Green:</strong> Answered question.</p>
+          <p><span class="legend-dot dot-not-answered"></span> <strong>Red:</strong> Visited but not answered.</p>
+          <p><span class="legend-dot dot-marked"></span> <strong>Purple:</strong> Marked for review without an answer.</p>
+          <p><span class="legend-dot dot-answered-marked"></span> <strong>Purple + Green Badge:</strong> Answered and marked for review.</p>
+          <p><span class="legend-dot dot-not-visited"></span> <strong>Gray:</strong> Not visited yet.</p>
+          <div class="modal-disclaimer-callout">
+            📢 <strong>Notice:</strong> This is an independent online practice test (80 questions sampled from the available question pool). The reference describes an offline OMR exam.
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-primary" id="btn-dismiss-instructions">Understood, Continue</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Include Question Bank Script -->
+  <script src="questions-data.js"></script>
+  <!-- Application Core Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
