@@ -1,0 +1,175 @@
+<div class="history-shell">
+  <header class="portal-header no-print">
+    <div class="header-inner">
+      <div class="brand">
+        <a routerLink="/" class="btn btn-secondary btn-sm">← Back</a>
+        <div>
+          <h1 class="page-title">📊 Attempt History</h1>
+          <p class="page-subtitle">Saved locally in your browser · Newest first</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        @if (session.history().length > 0) {
+          <button type="button" class="btn btn-secondary btn-sm" (click)="startTour()">
+            🧭 Guide
+          </button>
+          <button type="button" class="btn btn-danger btn-sm" (click)="clearAll()">
+            Clear History
+          </button>
+        }
+        <button
+          type="button"
+          class="btn-icon"
+          (click)="theme.toggle()"
+          [attr.aria-label]="theme.theme() === 'light' ? 'Switch to dark mode' : 'Switch to light mode'"
+          [title]="theme.theme() === 'light' ? 'Switch to Night Theme' : 'Switch to Day Theme'"
+        >
+          {{ theme.theme() === 'light' ? '🌙' : '☀️' }}
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-scroll">
+    <main class="history-main">
+    <!-- Easy-to-understand guide for how View Latest Report -> (/result) works -->
+    <section class="card report-guide-card" data-tour="report-guide" aria-label="How View Latest Report works">
+      <div class="card-header">
+        <h2 class="card-title">💡 How “View Latest Report →” (<span class="mono">/result</span>) Works</h2>
+        <span class="badge badge-blue">Quick Guide</span>
+      </div>
+      <div class="card-body guide-body">
+        <div class="guide-steps">
+          <div class="guide-step">
+            <span class="step-num mono">1</span>
+            <div>
+              <strong>Newest test always appears on top</strong>
+              <p>Every time you submit a test, it is added to row 1 (marked <span class="badge badge-green">Latest</span>). Up to 30 recent attempts are kept in your browser.</p>
+            </div>
+          </div>
+
+          <div class="guide-step">
+            <span class="step-num mono">2</span>
+            <div>
+              <strong>“View Latest Report →” opens row 1 only</strong>
+              <p>Clicking <span class="mono">/result</span> shows the full scorecard, domain breakdown, answers, and explanations for your <strong>most recently submitted test</strong>.</p>
+            </div>
+          </div>
+
+          <div class="guide-step">
+            <span class="step-num mono">3</span>
+            <div>
+              <strong>Older rows keep summary stats</strong>
+              <p>When you finish a new test, it replaces the full report behind “View Latest Report →”. Older rows still keep your score, accuracy, counts, and time.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="guide-tip">
+          <span aria-hidden="true">🖨️</span>
+          <span>
+            <strong>Tip for Mobile &amp; Web:</strong> Want to keep a permanent copy of any test’s full explanations? Open <strong>View Latest Report →</strong> and tap <strong>Print / Save PDF</strong> before starting your next test.
+          </span>
+        </div>
+      </div>
+    </section>
+
+    @if (session.history().length === 0) {
+      <section class="card empty-card">
+        <div class="card-body">
+          <div class="empty-icon" aria-hidden="true">📝</div>
+          <h2>No attempts yet</h2>
+          <p>Complete an 80-question mock test or quick 20-question drill to see your history and latest report here.</p>
+          <a routerLink="/" class="btn btn-primary">Go to Instructions</a>
+        </div>
+      </section>
+    } @else {
+      <section class="stats-row" data-tour="history-stats">
+        <div class="stat-tile">
+          <span class="label">Total Attempts</span>
+          <strong class="mono">{{ session.history().length }}</strong>
+          <span class="stat-note">Completed tests saved</span>
+        </div>
+        <div class="stat-tile">
+          <span class="label">Best Score</span>
+          <strong class="mono text-success">{{ bestScore() }}%</strong>
+          <span class="stat-note">Highest percentage achieved</span>
+        </div>
+        <div class="stat-tile">
+          <span class="label">Average Accuracy</span>
+          <strong class="mono">{{ avgAccuracy() }}%</strong>
+          <span class="stat-note">Mean of all attempt accuracies</span>
+        </div>
+      </section>
+
+      <section class="card" data-tour="history-table">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Recent Attempts</h2>
+            @if (latestAttempt(); as latest) {
+              <p class="table-sub">
+                “View Latest Report →” opens: <strong>{{ latest.title }}</strong> ({{ latest.completedAt | date: 'shortTime' }})
+              </p>
+            }
+          </div>
+          @if (session.result()) {
+            <a routerLink="/result" class="btn btn-primary btn-sm">View Latest Report →</a>
+          }
+        </div>
+        <div class="card-body table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Test</th>
+                <th class="text-right">Score</th>
+                <th class="text-right">Accuracy</th>
+                <th class="text-right">Correct / Wrong / Skip</th>
+                <th class="text-right">Time</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of session.history(); track item.attemptId; let idx = $index) {
+                <tr [class.latest-row]="idx === 0">
+                  <td class="mono nowrap">
+                    {{ item.completedAt | date: 'medium' }}
+                    @if (idx === 0) {
+                      <div class="row-badge"><span class="badge badge-green">Latest · Full Report</span></div>
+                    }
+                  </td>
+                  <td>
+                    <strong>{{ item.title }}</strong>
+                    <div class="muted">{{ item.totalQuestions }} questions</div>
+                  </td>
+                  <td class="text-right mono nowrap">
+                    <strong>{{ item.netScore.toFixed(2) }} / {{ item.maxScore }}</strong>
+                    <div>
+                      <span
+                        class="badge"
+                        [class.badge-green]="item.percentage >= 50"
+                        [class.badge-red]="item.percentage < 50"
+                      >
+                        {{ item.percentage }}%
+                      </span>
+                    </div>
+                  </td>
+                  <td class="text-right mono">{{ item.accuracy }}%</td>
+                  <td class="text-right mono nowrap">
+                    <span class="text-success">{{ item.correct }}</span> /
+                    <span class="text-danger">{{ item.wrong }}</span> /
+                    <span>{{ item.unattempted }}</span>
+                  </td>
+                  <td class="text-right mono nowrap">{{ formatTime(item.timeTakenSeconds) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+    </main>
+  </div>
+
+  <app-footer />
+</div>

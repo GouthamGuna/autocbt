@@ -1,0 +1,16 @@
+<router-outlet />
+
+<app-tour />
+
+<div class="toast-container no-print" aria-live="polite" aria-atomic="true">
+  @for (item of toast.toasts(); track item.id) {
+    <div
+      class="toast"
+      [class]="item.type"
+      role="status"
+      (click)="toast.dismiss(item.id)"
+    >
+      <span>{{ item.text }}</span>
+    </div>
+  }
+</div>

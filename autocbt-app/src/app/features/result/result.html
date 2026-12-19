@@ -1,0 +1,286 @@
+@if (result(); as r) {
+  <div class="result-shell">
+    <!-- Top Header -->
+    <header class="portal-header no-print">
+      <div class="header-inner">
+        <div class="result-brand">
+          <span class="trophy" aria-hidden="true">🏆</span>
+          <div>
+            <h1 class="page-title">Self-Assessment Performance Report</h1>
+            <p class="page-subtitle">
+              {{ r.config.title }} · {{ r.totalQuestions }} Questions Summary
+            </p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" class="btn btn-secondary btn-sm" (click)="printReport()">
+            🖨️ Print / Save PDF
+          </button>
+          <a routerLink="/history" class="btn btn-secondary btn-sm">📊 History</a>
+          <a routerLink="/" class="btn btn-primary btn-sm">🔄 Retake New Test</a>
+          <button
+            type="button"
+            class="btn-icon"
+            (click)="theme.toggle()"
+            [attr.aria-label]="theme.theme() === 'light' ? 'Switch to dark mode' : 'Switch to light mode'"
+          >
+            {{ theme.theme() === 'light' ? '🌙' : '☀️' }}
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="page-scroll">
+      <main class="result-main">
+      <!-- Scorecard Banner -->
+      <section class="card result-banner">
+        <div class="card-body banner-body">
+          <div class="banner-info">
+            <h2>📊 Technical Self-Assessment Scorecard</h2>
+            <p class="banner-meta">
+              Test: <strong>{{ r.totalQuestions }} Non-Repeated Questions</strong>
+              • Scheme: <span class="mono">+{{ r.config.positiveMark.toFixed(2) }} / -{{ r.config.negativeMark.toFixed(2) }}</span>
+              • Completed: {{ r.completedAt | date: 'medium' }}
+              @if (r.autoSubmitted) {
+                <span class="badge badge-amber">Auto-Submitted (Time Up)</span>
+              }
+            </p>
+            <p class="latest-note no-print">
+              ℹ️ This page always displays your <strong>latest submitted attempt</strong>. Tap <strong>Print / Save PDF</strong> to keep a copy before starting a new test.
+            </p>
+          </div>
+
+          <div
+            class="status-stamp"
+            [class.stamp-pass]="stampPositive()"
+            [class.stamp-review]="!stampPositive()"
+          >
+            {{ stampLabel() }}
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 Metric Cards -->
+      <section class="metrics-grid" aria-label="Score summary metrics">
+        <div class="metric-card">
+          <span class="metric-label">Final Net Score</span>
+          <strong class="metric-value mono">{{ r.netScore.toFixed(2) }} / {{ r.maxScore }}</strong>
+          <span class="metric-sub">{{ r.percentage }}% Net Aggregate Score</span>
+        </div>
+
+        <div class="metric-card">
+          <span class="metric-label">Accuracy Rate</span>
+          <strong class="metric-value mono">{{ r.accuracy }}%</strong>
+          <span class="metric-sub">Correct vs Attempted ({{ r.attempted }})</span>
+        </div>
+
+        <div class="metric-card">
+          <span class="metric-label">Time Utilized</span>
+          <strong class="metric-value mono">{{ formatMinutesSeconds(r.timeTakenSeconds) }}</strong>
+          <span class="metric-sub">Allocated: {{ formatMinutesSeconds(r.timeAllowedSeconds) }}</span>
+        </div>
+
+        <div class="metric-card">
+          <span class="metric-label">Attempt &amp; Penalty Breakdown</span>
+          <div class="breakdown-chips mono">
+            <span class="chip chip-green">✓ {{ r.correct }} Correct (+{{ r.positiveScore.toFixed(2) }})</span>
+            <span class="chip chip-red">✗ {{ r.wrong }} Wrong (-{{ r.negativePenalty.toFixed(2) }})</span>
+            <span class="chip chip-neutral">○ {{ r.unattempted }} Skipped (0.00)</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Domain Proficiency Breakdown -->
+      <section class="card">
+        <div class="card-header">
+          <h3 class="card-title">📊 Domain &amp; Subject Proficiency Breakdown</h3>
+          <span class="badge badge-neutral">All {{ r.chapterStats.length }} Domains</span>
+        </div>
+        <div class="card-body domain-list">
+          @for (ch of r.chapterStats; track ch.chapter) {
+            <div class="domain-row">
+              <div class="domain-meta">
+                <span class="domain-name">{{ ch.chapter }}</span>
+                <span class="domain-stats mono">
+                  {{ ch.correct }} Correct · {{ ch.wrong }} Wrong · Net: {{ ch.score >= 0 ? '+' : '' }}{{ ch.score.toFixed(2) }} / {{ ch.total }}
+                </span>
+              </div>
+              <div class="domain-track">
+                <div
+                  class="domain-fill"
+                  [class]="chapterFillClass(ch.accuracy)"
+                  [style.width.%]="(ch.correct / ch.total) * 100"
+                ></div>
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+
+      <!-- Complete Question Solutions & Verified Answers -->
+      <section class="card">
+        <div class="card-header review-header">
+          <div>
+            <h3 class="card-title">🔍 Complete Question Solutions &amp; Verified Answers</h3>
+            <p class="card-sub">
+              Paginated {{ pageSize }} by {{ pageSize }} questions per page with full engineering explanations.
+            </p>
+          </div>
+
+          <div class="filter-chips no-print" role="tablist" aria-label="Filter reviewed questions">
+            <button
+              type="button"
+              class="filter-chip"
+              [class.active]="filter() === 'all'"
+              (click)="setFilter('all')"
+            >
+              All ({{ r.items.length }})
+            </button>
+            <button
+              type="button"
+              class="filter-chip"
+              [class.active]="filter() === 'correct'"
+              (click)="setFilter('correct')"
+            >
+              Correct ({{ r.correct }})
+            </button>
+            <button
+              type="button"
+              class="filter-chip"
+              [class.active]="filter() === 'wrong'"
+              (click)="setFilter('wrong')"
+            >
+              Incorrect ({{ r.wrong }})
+            </button>
+            <button
+              type="button"
+              class="filter-chip"
+              [class.active]="filter() === 'unattempted'"
+              (click)="setFilter('unattempted')"
+            >
+              Skipped ({{ r.unattempted }})
+            </button>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <!-- Top Pagination -->
+          <div class="pagination-top no-print">
+            <span class="range-text">{{ rangeText() }}</span>
+            <div class="page-pills">
+              @for (btn of pageButtons(); track btn.page) {
+                <button
+                  type="button"
+                  class="page-pill mono"
+                  [class.active]="page() === btn.page"
+                  (click)="goToPage(btn.page)"
+                >
+                  {{ btn.label }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <!-- Review List -->
+          <div class="review-list">
+            @for (item of pageItems(); track item.question.id) {
+              <article class="review-q-card" [class]="'status-' + item.status">
+                <div class="review-q-top">
+                  <div class="review-q-title">
+                    <strong>Question {{ item.index + 1 }}</strong>
+                    <span class="badge badge-neutral">{{ item.question.chapter }}</span>
+                    <span class="badge badge-blue">{{ item.question.topic }}</span>
+                    @if (item.isMarked) {
+                      <span class="badge badge-purple">🔖 Marked</span>
+                    }
+                  </div>
+
+                  @switch (item.status) {
+                    @case ('correct') {
+                      <span class="badge badge-green mono">
+                        ✓ Correct (+{{ item.marksAwarded.toFixed(2) }} Mark)
+                      </span>
+                    }
+                    @case ('wrong') {
+                      <span class="badge badge-red mono">
+                        ✗ Incorrect ({{ item.marksAwarded.toFixed(2) }} Mark · Your answer: {{ item.selectedOption }})
+                      </span>
+                    }
+                    @default {
+                      <span class="badge badge-neutral mono">
+                        ○ Skipped / Unattempted (0.00 Mark)
+                      </span>
+                    }
+                  }
+                </div>
+
+                <p class="review-question-text">{{ item.question.question }}</p>
+
+                <div class="review-options-grid">
+                  @for (key of optionKeys; track key) {
+                    <div
+                      class="review-option"
+                      [class.is-correct]="key === item.question.answer"
+                      [class.is-wrong]="item.status === 'wrong' && key === item.selectedOption"
+                    >
+                      <span class="opt-label mono">{{ key }}</span>
+                      <span class="opt-text">{{ item.question.options[key] }}</span>
+                      @if (key === item.question.answer) {
+                        <span class="opt-tag tag-correct">Correct</span>
+                      } @else if (item.status === 'wrong' && key === item.selectedOption) {
+                        <span class="opt-tag tag-wrong">Your pick</span>
+                      }
+                    </div>
+                  }
+                </div>
+
+                <div class="explanation-box">
+                  <p>
+                    <strong>💡 Engineering Explanation:</strong> {{ item.question.explanation }}
+                  </p>
+                  @if (item.question.shortcut) {
+                    <p class="extra-tip"><strong>⚡ Shortcut:</strong> {{ item.question.shortcut }}</p>
+                  }
+                  @if (item.question.memoryTip) {
+                    <p class="extra-tip"><strong>🧠 Memory Tip:</strong> {{ item.question.memoryTip }}</p>
+                  }
+                </div>
+              </article>
+            } @empty {
+              <div class="empty-review">
+                No questions found for the selected filter.
+              </div>
+            }
+          </div>
+
+          <!-- Bottom Pagination -->
+          @if (totalPages() > 1) {
+            <div class="pagination-bottom no-print">
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm"
+                [disabled]="page() <= 1"
+                (click)="goToPage(page() - 1)"
+              >
+                ← Previous {{ pageSize }}
+              </button>
+              <span class="page-indicator mono">Page {{ page() }} of {{ totalPages() }}</span>
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm"
+                [disabled]="page() >= totalPages()"
+                (click)="goToPage(page() + 1)"
+              >
+                Next {{ pageSize }} →
+              </button>
+            </div>
+          }
+        </div>
+      </section>
+      </main>
+    </div>
+
+    <app-footer />
+  </div>
+}

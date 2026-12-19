@@ -1,0 +1,100 @@
+@if (tour.currentStep(); as step) {
+  <!-- True cutout spotlight when a target element exists; full dim overlay otherwise -->
+  @if (tour.spotlight(); as spot) {
+    <div
+      class="tour-click-shield"
+      (click)="tour.skip()"
+      aria-hidden="true"
+    ></div>
+    <div
+      class="tour-spotlight"
+      [style.top.px]="spot.top"
+      [style.left.px]="spot.left"
+      [style.width.px]="spot.width"
+      [style.height.px]="spot.height"
+      [style.border-radius.px]="spot.radius"
+      aria-hidden="true"
+    ></div>
+  } @else {
+    <div class="tour-backdrop" (click)="tour.skip()" aria-hidden="true"></div>
+  }
+
+  <section
+    class="tour-card"
+    [class.has-spotlight]="!!tour.spotlight()"
+    [ngStyle]="cardPlacement()"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="'Guided tour step ' + (tour.stepIndex() + 1) + ' of ' + tour.steps().length"
+  >
+    <div class="tour-progress-track">
+      <div class="tour-progress-fill" [style.width.%]="tour.progressPercent()"></div>
+    </div>
+
+    <div class="tour-body">
+      <div class="tour-top-row">
+        <div class="tour-step-meta">
+          <span class="tour-icon" aria-hidden="true">{{ step.icon }}</span>
+          <span class="badge badge-blue">{{ step.badge }}</span>
+          <span class="tour-counter mono">
+            {{ tour.stepIndex() + 1 }} / {{ tour.steps().length }}
+          </span>
+        </div>
+
+        <button
+          type="button"
+          class="btn-link tour-skip-btn"
+          (click)="tour.skip()"
+        >
+          Skip
+        </button>
+      </div>
+
+      <h3 class="tour-title">{{ step.title }}</h3>
+      <p class="tour-desc">{{ step.description }}</p>
+
+      @if (step.mobileTip) {
+        <div class="tour-mobile-tip">
+          <span aria-hidden="true">📱</span>
+          <span>{{ step.mobileTip }}</span>
+        </div>
+      }
+
+      <div class="tour-dots" role="tablist" aria-label="Tour progress">
+        @for (s of tour.steps(); track s.id; let idx = $index) {
+          <button
+            type="button"
+            class="tour-dot"
+            [class.active]="idx === tour.stepIndex()"
+            [class.done]="idx < tour.stepIndex()"
+            [attr.aria-label]="'Go to step ' + (idx + 1) + ': ' + s.title"
+            (click)="tour.goTo(idx)"
+          ></button>
+        }
+      </div>
+
+      <div class="tour-actions">
+        <button
+          type="button"
+          class="btn btn-secondary tour-btn"
+          [disabled]="tour.isFirstStep()"
+          (click)="tour.previous()"
+        >
+          ← Back
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-primary tour-btn"
+          (click)="tour.next()"
+        >
+          @if (tour.isLastStep()) {
+            Got it, Let's Start ✓
+          } @else {
+            Next →
+          }
+        </button>
+      </div>
+    </div>
+  </section>
+}

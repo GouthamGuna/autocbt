@@ -1,0 +1,354 @@
+<div class="portal-shell">
+  <!-- Header -->
+  <header class="portal-header no-print">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">⚙️</span>
+        <div>
+          <h1 class="portal-title">AutoEng Self-Test Portal</h1>
+          <p class="portal-subtitle">Open Technical Assessment &amp; Competency Self-Evaluation</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          class="btn btn-secondary btn-sm tour-launch-btn"
+          (click)="startTour()"
+          aria-label="Start guided app tour"
+          title="Quick Guided Tour"
+        >
+          🧭 <span class="tour-btn-text">Tour</span>
+        </button>
+        <a routerLink="/history" class="btn btn-secondary btn-sm" data-tour="history-link">
+          <span>📊 <span class="history-btn-text">History</span></span>
+          @if (session.history().length > 0) {
+            <span class="badge badge-blue">{{ session.history().length }}</span>
+          }
+        </a>
+        <button
+          type="button"
+          class="btn-icon"
+          data-tour="theme-toggle"
+          (click)="theme.toggle()"
+          [attr.aria-label]="theme.theme() === 'light' ? 'Switch to dark mode' : 'Switch to light mode'"
+          [title]="theme.theme() === 'light' ? 'Switch to Night Theme' : 'Switch to Day Theme'"
+        >
+          {{ theme.theme() === 'light' ? '🌙' : '☀️' }}
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-scroll">
+    <main class="welcome-main">
+    <!-- Resume Active Attempt Banner -->
+    @if (session.savedSession(); as saved) {
+      <section class="resume-banner" aria-label="Resume saved exam">
+        <div class="resume-copy">
+          <span class="badge badge-blue">In Progress Session Saved</span>
+          <strong>{{ saved.config.title }}</strong>
+          <span class="resume-meta mono">
+            {{ savedSessionAnswered() }} / {{ saved.questionIds.length }} answered · {{ savedSessionTime() }} remaining
+          </span>
+        </div>
+        <div class="resume-actions">
+          <button type="button" class="btn btn-primary btn-sm" (click)="resumeAttempt()" [disabled]="starting()">
+            ▶ Resume Test
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" (click)="discardAttempt()">
+            Discard
+          </button>
+        </div>
+      </section>
+    }
+
+    <!-- Error state -->
+    @if (bank.error(); as errMsg) {
+      <section class="card error-card" role="alert">
+        <div class="card-body">
+          <strong>⚠️ {{ errMsg }}</strong>
+          <button type="button" class="btn btn-primary btn-sm" (click)="bank.ensureLoaded()">Retry</button>
+        </div>
+      </section>
+    }
+
+    <!-- Highlighted Disclaimer Card -->
+    <section class="card disclaimer-card">
+      <div class="card-body disclaimer-body">
+        <div class="disclaimer-badges">
+          <span class="badge badge-amber">Important Notice &amp; Reference Disclaimer</span>
+          <span class="badge badge-green">Open Access Self-Test</span>
+        </div>
+        <h2>Independent Online Practice Test</h2>
+        <p class="disclaimer-text">
+          <strong>📢 Disclaimer:</strong> This is an independent online practice test for Diploma Automobile Engineering.
+          @if (bank.loaded()) {
+            The question bank combines the strictly deduplicated bank (<strong>{{ bank.summary().dedupBankCount | number }}</strong> unique questions from 4,000 raw entries) plus the Diploma Fundamentals bank (<strong>{{ bank.summary().fundamentalsCount | number }}</strong> MCQs) — <strong>{{ bank.summary().totalUnique | number }} unique questions</strong> total.
+          } @else {
+            Loading deduplicated question bank…
+          }
+          The system dynamically generates <strong>80 strictly non-repeating questions</strong> for each test.
+        </p>
+
+        <div class="callout callout-blue">
+          <span>📄</span>
+          <span>
+            <strong>Reference Origin:</strong> The 2026 examination notification specifies an offline OMR exam (80 MCQs, 90 minutes, +1 / -0.33). This Angular portal provides an interactive digital CBT simulation for candidates preparing for that exam.
+          </span>
+        </div>
+
+        <div class="callout callout-green">
+          <span>🛡️</span>
+          <span>
+            <strong>Guaranteed Non-Repeated Questions:</strong> Every test session verifies every item against normalized question text and prioritizes distinct core concepts (unique option sets) so you will never see the same question twice in your test.
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Spec Tiles -->
+    <section class="spec-tiles-grid" aria-label="Exam specifications">
+      <div class="spec-tile">
+        <span class="spec-icon" aria-hidden="true">📝</span>
+        <span class="spec-label">Questions</span>
+        <span class="spec-value">{{ totalQuestions }} Questions</span>
+        <span class="spec-sub">Fixed non-repeated set</span>
+      </div>
+      <div class="spec-tile">
+        <span class="spec-icon" aria-hidden="true">⏱️</span>
+        <span class="spec-label">Duration</span>
+        <span class="spec-value mono">{{ durationMinutes }} Minutes</span>
+        <span class="spec-sub">Continuous countdown (01:30:00)</span>
+      </div>
+      <div class="spec-tile">
+        <span class="spec-icon" aria-hidden="true">🎯</span>
+        <span class="spec-label">Marking Scheme</span>
+        <span class="spec-value mono">+1.00 / -0.33</span>
+        <span class="spec-sub">Wrong Answer: -0.33 Penalty</span>
+      </div>
+      <div class="spec-tile">
+        <span class="spec-icon" aria-hidden="true">📚</span>
+        <span class="spec-label">Question Bank</span>
+        <span class="spec-value mono">
+          @if (bank.loaded()) {
+            {{ bank.summary().totalUnique | number }} MCQs
+          } @else {
+            Loading…
+          }
+        </span>
+        <span class="spec-sub">11 Core Automotive Domains</span>
+      </div>
+    </section>
+
+    <!-- Fixed Negative Marking Scheme -->
+    <section class="card">
+      <div class="card-header">
+        <h3 class="card-title">⚖️ Fixed Negative Marking Scheme</h3>
+        <span class="badge badge-red">Fixed: -0.33 per wrong answer</span>
+      </div>
+      <div class="card-body">
+        <div class="marking-grid">
+          <div class="marking-tile positive">
+            <span class="marking-symbol" aria-hidden="true">✓</span>
+            <div>
+              <strong class="mono">+{{ positiveMark.toFixed(2) }} Mark</strong>
+              <p>Each Correct Answer</p>
+            </div>
+          </div>
+          <div class="marking-tile negative">
+            <span class="marking-symbol" aria-hidden="true">✗</span>
+            <div>
+              <strong class="mono">-{{ negativeMark.toFixed(2) }} Mark</strong>
+              <p>Each Wrong Answer (Negative Penalty)</p>
+            </div>
+          </div>
+          <div class="marking-tile neutral">
+            <span class="marking-symbol" aria-hidden="true">○</span>
+            <div>
+              <strong class="mono">0.00 Mark</strong>
+              <p>Unattempted / Skipped Question</p>
+            </div>
+          </div>
+        </div>
+        <p class="section-hint">
+          Standard competitive technical marking scheme (-0.33 / one-third negative) applied uniformly to all 80 questions.
+        </p>
+      </div>
+    </section>
+
+    <!-- 2026 Written Exam Pattern & Subject Distribution -->
+    <section class="pattern-grid" aria-label="2026 written examination pattern">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">🗂️ Written Examination Pattern</h3>
+          <span class="badge badge-blue">2026 Notification</span>
+        </div>
+        <div class="card-body table-wrap">
+          <table class="info-table">
+            <thead>
+              <tr>
+                <th>Details</th>
+                <th>Pattern</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Exam type</td><td><strong>Objective MCQ</strong></td></tr>
+              <tr><td>Total questions</td><td class="mono"><strong>80</strong></td></tr>
+              <tr><td>Total marks</td><td class="mono"><strong>80</strong></td></tr>
+              <tr><td>Duration</td><td class="mono"><strong>90 minutes</strong></td></tr>
+              <tr><td>Correct answer</td><td class="mono text-success"><strong>+1 mark</strong></td></tr>
+              <tr><td>Wrong answer</td><td class="mono text-danger"><strong>-0.33 mark</strong></td></tr>
+              <tr><td>Unanswered</td><td class="mono"><strong>0 mark</strong></td></tr>
+              <tr><td>Syllabus</td><td>Diploma Automobile Engineering</td></tr>
+              <tr><td>Mode</td><td>Offline OMR (simulated digitally)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">📐 Official Subject-Wise Weightage</h3>
+          <span class="badge badge-neutral mono">Total: 80</span>
+        </div>
+        <div class="card-body table-wrap">
+          <table class="info-table">
+            <thead>
+              <tr>
+                <th>Subject</th>
+                <th class="text-right">Questions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of blueprint; track item.chapter) {
+                <tr>
+                  <td>{{ item.chapter }}</td>
+                  <td class="text-right mono"><strong>{{ item.count }}</strong></td>
+                </tr>
+              }
+              <tr class="total-row">
+                <td><strong>Total</strong></td>
+                <td class="text-right mono"><strong>80</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Syllabus & Domain Coverage Selector -->
+    <section class="card" data-tour="chapter-selector">
+      <div class="card-header">
+        <h3 class="card-title">📚 Syllabus &amp; Domain Coverage (All 11 Chapters Included)</h3>
+        <div class="header-links">
+          <button type="button" class="btn-link" (click)="selectAllChapters()">Select All</button>
+          <span class="sep">|</span>
+          <button type="button" class="btn-link" (click)="clearAllChapters()">Clear</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <p class="section-hint top-hint">
+          By default, all 11 domains are included using the exact official subject-wise weightage above. Uncheck domains if you want to focus an 80-question practice test on specific subjects:
+        </p>
+
+        <div class="chapter-grid">
+          @for (item of chapterCards(); track item.chapter) {
+            <label class="chapter-item" [class.checked]="isChapterSelected(item.chapter)">
+              <input
+                type="checkbox"
+                [checked]="isChapterSelected(item.chapter)"
+                (change)="toggleChapter(item.chapter)"
+              />
+              <span class="chapter-info">
+                <span class="chapter-name">{{ item.chapter }}</span>
+                <span class="chapter-counts mono">
+                  {{ item.totalCount }} Qs · {{ item.uniqueConceptCount }} core concepts · Blueprint: {{ item.quota }}
+                </span>
+              </span>
+            </label>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- Candidate Instructions & Launch Bar -->
+    <section class="card instructions-card">
+      <div class="card-header">
+        <h3 class="card-title">📋 Self-Test Candidate Instructions</h3>
+        <span class="badge badge-blue mono">90 mins · 80 MCQs</span>
+      </div>
+      <div class="card-body">
+        <ul class="instructions-list">
+          <li>
+            <strong>Fixed 80 Questions:</strong> The test comprises exactly 80 questions with 4 options each and 1 correct answer.
+          </li>
+          <li>
+            <strong>Strictly Non-Repeating:</strong> Questions are verified against normalized question text so you will never see the same question twice in your test.
+          </li>
+          <li>
+            <strong>Fixed Negative Marking (-0.33):</strong> Correct answer gives <span class="mono">+1.00 Mark</span>. Wrong answer incurs a <span class="mono">-0.33 Mark</span> penalty. Unattempted questions carry <span class="mono">0.00 Mark</span>.
+          </li>
+          <li>
+            <strong>Time Duration:</strong> Total allocated time is <strong>90 minutes (01:30:00)</strong>. The test auto-submits when the timer reaches zero.
+          </li>
+          <li>
+            <strong>Mobile &amp; Tablet Optimized:</strong> On smartphones and tablets, tap the <strong>📋 Palette (80)</strong> button anytime to browse or jump to questions.
+          </li>
+          <li>
+            <strong>Navigation:</strong> Use <strong>Previous</strong> and <strong>Save &amp; Next</strong> or click any question button on the palette to jump directly. Keyboard shortcuts (<kbd>A</kbd>–<kbd>D</kbd> / <kbd>1</kbd>–<kbd>4</kbd>, <kbd>N</kbd>/<kbd>Enter</kbd>, <kbd>P</kbd>/<kbd>←</kbd>, <kbd>M</kbd>, <kbd>X</kbd>) are supported on desktop.
+          </li>
+          <li class="legend-inline-item">
+            <strong>Color Legend:</strong>
+            <span class="legend-chip"><span class="legend-dot answered"></span> Answered</span>
+            <span class="legend-chip"><span class="legend-dot not-answered"></span> Not Answered</span>
+            <span class="legend-chip"><span class="legend-dot marked"></span> Marked for Review</span>
+            <span class="legend-chip"><span class="legend-dot not-visited"></span> Not Visited</span>
+          </li>
+        </ul>
+
+        <div class="launch-bar" data-tour="launch-bar">
+          <div class="launch-summary">
+            @if (selectedCount() === 0) {
+              <span class="warn-text">⚠️ No Chapter Selected — please choose at least 1 domain.</span>
+            } @else if (allSelected()) {
+              <span>
+                <strong>Test Paper Ready:</strong> 80 Non-Repeated Questions | 90 Minutes | Official 11-Subject Blueprint
+              </span>
+            } @else {
+              <span>
+                <strong>Custom Paper Ready:</strong> 80 Non-Repeated Questions | 90 Minutes | {{ selectedCount() }} of 11 Chapters ({{ availableSelectedPool() | number }} Qs pool)
+              </span>
+            }
+          </div>
+
+          <div class="launch-buttons">
+            <button
+              type="button"
+              class="btn btn-secondary btn-lg"
+              (click)="startQuickDrill()"
+              [disabled]="!bank.loaded() || starting()"
+            >
+              ⚡ Quick 20-Q Drill
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary btn-lg pulse-btn"
+              (click)="startOfficialTest()"
+              [disabled]="!canStart()"
+            >
+              @if (starting()) {
+                Preparing Test…
+              } @else {
+                🚀 Start 80-Question Self-Test Now
+              }
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+    </main>
+  </div>
+
+  <app-footer />
+</div>

@@ -1,0 +1,131 @@
+:host {
+  display: block;
+  flex-shrink: 0;
+  z-index: 40;
+}
+
+.portal-footer {
+  background: var(--header-bg);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid var(--border-color);
+  padding: 10px 20px calc(10px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -2px 10px rgba(11, 28, 33, 0.04);
+}
+
+.footer-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  flex-wrap: wrap;
+}
+
+.footer-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.dev-label {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.dev-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 5px;
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent-primary);
+  font-size: 0.84rem;
+  font-weight: 700;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+
+  &:hover {
+    background: var(--accent-glow);
+    transform: translateY(-1px);
+  }
+}
+
+.dev-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent-border);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 0.68rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.dev-name {
+  white-space: nowrap;
+}
+
+.dev-arrow {
+  font-size: 0.82rem;
+  line-height: 1;
+}
+
+.footer-site {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+
+  a {
+    color: var(--accent-primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    font-weight: 500;
+  }
+}
+
+@media (max-width: 720px) {
+  .portal-footer {
+    padding: 9px 14px calc(9px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .footer-inner {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    gap: 6px;
+  }
+
+  .footer-left {
+    justify-content: center;
+    gap: 6px 8px;
+  }
+
+  .dev-label {
+    font-size: 0.78rem;
+  }
+
+  .dev-pill {
+    font-size: 0.78rem;
+    padding: 3px 10px 3px 4px;
+  }
+
+  .dev-avatar {
+    width: 21px;
+    height: 21px;
+    font-size: 0.64rem;
+  }
+
+  .footer-site {
+    font-size: 0.74rem;
+    white-space: normal;
+  }
+}

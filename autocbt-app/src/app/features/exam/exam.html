@@ -1,0 +1,397 @@
+<div class="exam-shell">
+  <!-- Sticky Top Bar -->
+  <header class="exam-top-bar">
+    <div class="top-left">
+      <span class="brand-icon" aria-hidden="true">⚙️</span>
+      <div class="title-block">
+        <span class="exam-name">{{ session.config().title }}</span>
+        <span class="exam-subtext">Fixed {{ session.questions().length }} Non-Repeated Questions</span>
+      </div>
+    </div>
+
+    <div
+      class="timer-pill mono"
+      [class.timer-warning]="session.isLowTime()"
+      [class.timer-danger]="session.isCriticalTime()"
+      aria-live="off"
+      role="timer"
+    >
+      <span aria-hidden="true">⏱️</span>
+      <span>{{ session.formattedTime() }}</span>
+    </div>
+
+    <div class="top-tools">
+      <button
+        type="button"
+        class="btn btn-secondary btn-sm mobile-palette-btn"
+        (click)="togglePalette()"
+        [attr.aria-label]="'Open question palette (' + session.questions().length + ' questions)'"
+      >
+        <span aria-hidden="true">📋</span>
+        <span class="palette-btn-label">Palette ({{ session.questions().length }})</span>
+      </button>
+      <button
+        type="button"
+        class="btn-icon"
+        (click)="openInstructions()"
+        aria-label="Instructions and keyboard shortcuts"
+        title="Instructions & Shortcuts"
+      >
+        ℹ️
+      </button>
+      <button
+        type="button"
+        class="btn-icon fullscreen-btn"
+        (click)="toggleFullscreen()"
+        [attr.aria-label]="isFullscreen() ? 'Exit fullscreen' : 'Enter fullscreen'"
+        [title]="isFullscreen() ? 'Exit Fullscreen' : 'Fullscreen'"
+      >
+        ⛶
+      </button>
+      <button
+        type="button"
+        class="btn-icon"
+        (click)="theme.toggle()"
+        [attr.aria-label]="theme.theme() === 'light' ? 'Switch to dark mode' : 'Switch to light mode'"
+        [title]="theme.theme() === 'light' ? 'Dark Mode' : 'Light Mode'"
+      >
+        {{ theme.theme() === 'light' ? '🌙' : '☀️' }}
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="exam-workspace">
+    <!-- Question Pane -->
+    <main class="question-pane">
+      @if (session.currentQuestion(); as q) {
+        <!-- Ribbon -->
+        <div class="question-ribbon">
+          <div class="ribbon-left">
+            <span class="q-counter">
+              Question <strong>{{ formattedQuestionNumber() }}</strong> of {{ session.questions().length }}
+            </span>
+            <span class="badge badge-blue">{{ q.chapter }}</span>
+            <span class="badge badge-neutral">{{ q.topic }}</span>
+          </div>
+          <div class="ribbon-right">
+            <span class="marks-pill mono">
+              +{{ session.config().positiveMark.toFixed(2) }} / -{{ session.config().negativeMark.toFixed(2) }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Question Card -->
+        <div class="question-scroll">
+          <article class="question-card">
+            <p class="question-text">{{ q.question }}</p>
+
+            <div class="options-list" role="radiogroup" [attr.aria-label]="'Options for question ' + (session.currentIndex() + 1)">
+              @for (key of optionKeys; track key) {
+                <button
+                  type="button"
+                  class="option-card"
+                  [class.selected]="session.currentSelectedOption() === key"
+                  role="radio"
+                  [attr.aria-checked]="session.currentSelectedOption() === key"
+                  (click)="selectOption(key)"
+                >
+                  <span class="option-letter">{{ key }}</span>
+                  <span class="option-text">{{ q.options[key] }}</span>
+                </button>
+              }
+            </div>
+
+            <div class="keyboard-strip">
+              <span>Shortcuts:</span>
+              <span><kbd>A</kbd>–<kbd>D</kbd> / <kbd>1</kbd>–<kbd>4</kbd> Select</span>
+              <span><kbd>X</kbd> Clear</span>
+              <span><kbd>M</kbd> Mark</span>
+              <span><kbd>P</kbd>/<kbd>←</kbd> Prev</span>
+              <span><kbd>N</kbd>/<kbd>Enter</kbd> Save &amp; Next</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- Question Footer Navigation -->
+        <footer class="question-footer">
+          <div class="footer-nav-grid">
+            <div class="footer-aux-group">
+              <button
+                type="button"
+                class="btn btn-secondary"
+                [disabled]="!session.canGoPrev()"
+                (click)="previous()"
+              >
+                ← Prev
+              </button>
+              <button
+                type="button"
+                class="btn btn-warning"
+                [disabled]="session.currentSelectedOption() === null"
+                (click)="clearResponse()"
+              >
+                Clear
+              </button>
+              <button
+                type="button"
+                class="btn btn-review"
+                (click)="markAndNext()"
+              >
+                🔖 {{ session.currentIsMarked() ? 'Marked' : 'Mark' }}
+              </button>
+              <button
+                type="button"
+                class="btn btn-secondary mobile-footer-palette"
+                (click)="togglePalette()"
+              >
+                📋 Palette
+              </button>
+            </div>
+
+            <button
+              type="button"
+              class="btn btn-primary save-next-btn"
+              (click)="saveAndNext()"
+            >
+              @if (session.canGoNext()) {
+                Save &amp; Next →
+              } @else {
+                Save &amp; Review →
+              }
+            </button>
+          </div>
+        </footer>
+      }
+    </main>
+
+    <!-- Mobile Backdrop -->
+    @if (paletteOpen()) {
+      <div class="palette-overlay" (click)="togglePalette(false)" aria-hidden="true"></div>
+    }
+
+    <!-- Right Question Palette Pane (Slide-over on mobile/tablet) -->
+    <aside class="palette-pane" [class.open]="paletteOpen()" aria-label="Question palette">
+      <div class="palette-header">
+        <div class="palette-title-wrap">
+          <h2 class="palette-title">📋 {{ session.questions().length }}-Question Palette</h2>
+          <span class="active-indicator">● Active Test</span>
+        </div>
+        <button
+          type="button"
+          class="btn-icon close-palette-btn"
+          (click)="togglePalette(false)"
+          aria-label="Close palette"
+        >
+          ×
+        </button>
+      </div>
+
+      <!-- Color Legend with Live Counts -->
+      <div class="legend-grid">
+        <div class="legend-item">
+          <span class="legend-dot answered"></span>
+          <span>Answered</span>
+          <strong class="mono">{{ session.paletteCounts().answered }}</strong>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot not-answered"></span>
+          <span>Not Answered</span>
+          <strong class="mono">{{ session.paletteCounts().notAnswered }}</strong>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot marked"></span>
+          <span>Marked</span>
+          <strong class="mono">{{ session.paletteCounts().markedForReview }}</strong>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot answered-marked"></span>
+          <span>Ans &amp; Marked</span>
+          <strong class="mono">{{ session.paletteCounts().answeredAndMarked }}</strong>
+        </div>
+        <div class="legend-item full-span">
+          <span class="legend-dot not-visited"></span>
+          <span>Not Visited</span>
+          <strong class="mono">{{ session.paletteCounts().notVisited }}</strong>
+        </div>
+      </div>
+
+      <!-- Palette Filter Tabs -->
+      <div class="palette-tabs" role="tablist" aria-label="Filter question palette">
+        <button
+          type="button"
+          role="tab"
+          [class.active]="paletteFilter() === 'all'"
+          [attr.aria-selected]="paletteFilter() === 'all'"
+          (click)="setPaletteFilter('all')"
+        >
+          All ({{ session.paletteCounts().total }})
+        </button>
+        <button
+          type="button"
+          role="tab"
+          [class.active]="paletteFilter() === 'answered'"
+          [attr.aria-selected]="paletteFilter() === 'answered'"
+          (click)="setPaletteFilter('answered')"
+        >
+          Ans ({{ session.paletteCounts().answered + session.paletteCounts().answeredAndMarked }})
+        </button>
+        <button
+          type="button"
+          role="tab"
+          [class.active]="paletteFilter() === 'unanswered'"
+          [attr.aria-selected]="paletteFilter() === 'unanswered'"
+          (click)="setPaletteFilter('unanswered')"
+        >
+          Left ({{ session.paletteCounts().notAnswered + session.paletteCounts().notVisited }})
+        </button>
+        <button
+          type="button"
+          role="tab"
+          [class.active]="paletteFilter() === 'marked'"
+          [attr.aria-selected]="paletteFilter() === 'marked'"
+          (click)="setPaletteFilter('marked')"
+        >
+          Mark ({{ session.paletteCounts().markedForReview + session.paletteCounts().answeredAndMarked }})
+        </button>
+      </div>
+
+      <!-- Question Number Grid -->
+      <div class="palette-grid-wrap">
+        <div class="palette-grid">
+          @for (item of filteredPaletteItems(); track item.index) {
+            <button
+              type="button"
+              class="q-btn mono"
+              [class]="item.status"
+              [class.current]="item.index === session.currentIndex()"
+              [attr.aria-label]="'Question ' + item.number + ', status: ' + item.status.replace('_', ' ')"
+              [attr.aria-current]="item.index === session.currentIndex() ? 'true' : null"
+              (click)="jumpTo(item.index)"
+            >
+              {{ item.number }}
+            </button>
+          } @empty {
+            <p class="palette-empty">No questions match this filter.</p>
+          }
+        </div>
+      </div>
+
+      <!-- Bottom Progress & Submit -->
+      <div class="palette-submit-bar">
+        <div class="progress-meta">
+          <span>Completion</span>
+          <strong class="mono">{{ session.progressPercent() }}%</strong>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" [style.width.%]="session.progressPercent()"></div>
+        </div>
+        <button type="button" class="btn btn-success submit-btn" (click)="openSubmitModal()">
+          🏁 Submit Self-Test
+        </button>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- Instructions & Shortcuts Modal -->
+@if (showInstructionsModal()) {
+  <div class="modal-overlay" (click)="closeInstructions()" role="dialog" aria-modal="true" aria-labelledby="inst-modal-title">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3 id="inst-modal-title">Self-Test Instructions &amp; Shortcuts</h3>
+        <button type="button" class="btn-icon" (click)="closeInstructions()" aria-label="Close modal">×</button>
+      </div>
+      <div class="modal-body">
+        <table class="shortcuts-table">
+          <thead>
+            <tr>
+              <th>Key</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><kbd>1</kbd>–<kbd>4</kbd> or <kbd>A</kbd>–<kbd>D</kbd></td><td>Select Option A, B, C, or D</td></tr>
+            <tr><td><kbd>Enter</kbd> / <kbd>N</kbd> / <kbd>→</kbd></td><td>Save &amp; Next question</td></tr>
+            <tr><td><kbd>P</kbd> / <kbd>←</kbd></td><td>Previous question</td></tr>
+            <tr><td><kbd>M</kbd></td><td>Mark for Review &amp; Next</td></tr>
+            <tr><td><kbd>X</kbd> / <kbd>Delete</kbd></td><td>Clear selected response</td></tr>
+          </tbody>
+        </table>
+
+        <div class="modal-legend">
+          <h4>Color Code Meanings</h4>
+          <div class="modal-legend-list">
+            <div><span class="legend-dot answered"></span> Answered — saved and evaluated</div>
+            <div><span class="legend-dot not-answered"></span> Not Answered — visited but skipped</div>
+            <div><span class="legend-dot marked"></span> Marked for Review — unanswered, flagged</div>
+            <div><span class="legend-dot answered-marked"></span> Answered &amp; Marked — saved and evaluated</div>
+            <div><span class="legend-dot not-visited"></span> Not Visited — not opened yet</div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" (click)="closeInstructions()">Understood, Continue</button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Submit Confirmation Modal -->
+@if (showSubmitModal()) {
+  <div class="modal-overlay" (click)="closeSubmitModal()" role="dialog" aria-modal="true" aria-labelledby="submit-modal-title">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3 id="submit-modal-title">Confirm Self-Test Submission</h3>
+        <button type="button" class="btn-icon" (click)="closeSubmitModal()" aria-label="Close modal">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-intro">
+          Please review your {{ submitSummary().total }}-question test summary before submitting:
+        </p>
+
+        <table class="summary-table">
+          <thead>
+            <tr>
+              <th>Status</th>
+              <th class="text-right">Questions</th>
+              <th class="text-right">Percentage</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="legend-dot answered"></span> Answered</td>
+              <td class="text-right mono"><strong>{{ submitSummary().answeredTotal }}</strong></td>
+              <td class="text-right mono">{{ submitSummary().answeredPct }}%</td>
+            </tr>
+            <tr>
+              <td><span class="legend-dot marked"></span> Marked for Review</td>
+              <td class="text-right mono"><strong>{{ submitSummary().markedTotal }}</strong></td>
+              <td class="text-right mono">{{ submitSummary().markedPct }}%</td>
+            </tr>
+            <tr>
+              <td><span class="legend-dot not-answered"></span> Unanswered / Not Visited</td>
+              <td class="text-right mono"><strong>{{ submitSummary().unansweredTotal }}</strong></td>
+              <td class="text-right mono">{{ submitSummary().unansweredPct }}%</td>
+            </tr>
+            <tr class="total-row">
+              <td><strong>Total Questions</strong></td>
+              <td class="text-right mono"><strong>{{ submitSummary().total }}</strong></td>
+              <td class="text-right mono"><strong>100%</strong></td>
+            </tr>
+          </tbody>
+        </table>
+
+        @if (submitSummary().unansweredTotal > 0) {
+          <div class="warning-callout">
+            ⚠️ <strong>Attention:</strong> You still have {{ submitSummary().unansweredTotal }} unanswered question(s). Are you sure you wish to submit now?
+          </div>
+        }
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeSubmitModal()">← Return to Test</button>
+        <button type="button" class="btn btn-success" (click)="confirmSubmit()">Yes, Submit &amp; View Results</button>
+      </div>
+    </div>
+  </div>
+}
